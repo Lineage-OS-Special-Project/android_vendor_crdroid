@@ -35,6 +35,7 @@ $(call inherit-product, vendor/extras/losp.mk)
 PRODUCT_PACKAGES += \
     AxSandbox \
     BatteryStatsViewer \
+    Datura \
     GameSpace \
     LMOFreeform \
     LMOFreeformSidebar \
