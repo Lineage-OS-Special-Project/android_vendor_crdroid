@@ -48,15 +48,6 @@ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
     system/etc/permissions/privapp-permissions-datura.xml \
     system/priv-app/Datura/Datura.apk
 
-ifneq ($(TARGET_DISABLE_MATLOG),true)
-PRODUCT_PACKAGES += \
-    MatLog
-
-# Enable kernel buffer for Matlog
-PRODUCT_SYSTEM_PROPERTIES += \
-    ro.logd.kernel=true
-endif
-
 # DeviceAsWebcam
 ifeq ($(TARGET_BUILD_DEVICE_AS_WEBCAM),true)
 PRODUCT_PACKAGES += \
