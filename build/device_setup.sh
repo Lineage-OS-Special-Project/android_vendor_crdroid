@@ -178,18 +178,18 @@ finish_progress_line() {
 }
 
 repo_target_exists() {
-    local path="$1"
+    local proj_path="$1"
 
-    [[ -e "$path/.git" ]] || return 1
-    git --no-pager -C "$path" rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
-    git --no-pager -C "$path" rev-parse HEAD >/dev/null 2>&1 || return 1
+    [[ -e "$proj_path/.git" ]] || return 1
+    git --no-pager -C "$proj_path" rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
+    git --no-pager -C "$proj_path" rev-parse HEAD >/dev/null 2>&1 || return 1
 
     return 0
 }
 
 repo_project_known() {
-    local path="$1"
-    repo list "$path" >/dev/null 2>&1
+    local proj_path="$1"
+    repo list "$proj_path" >/dev/null 2>&1
 }
 
 # Return the LOSP-managed checkout paths that the next manifest would remove.
@@ -572,7 +572,7 @@ detect_common_tree() {
             [[ -f "$device_mk" ]] || continue
             common_ref=$(grep -E 'inherit-product.*common.*\.mk|common.*inherit-product' "$device_mk" | head -1)
             if [[ -n "$common_ref" && "$common_ref" =~ device/${manufacturer}/([^/]+)/ ]]; then
-                common_tree="${BASH_REMATCH[1]}"
+                common_tree="${BASH_REMATCH[1]:-${match[1]}}"
                 [[ "$silent" != "true" ]] && {
                     echo
                     show_success "Found common tree in makefile: $common_tree"
@@ -717,7 +717,7 @@ rewrite_roomservice_clean() {
 
 validate_losp_manifest_projects() {
     local manifest_file="$1"
-    local line path marker_begin='<!-- LOSP managed begin -->' marker_end='<!-- LOSP managed end -->'
+    local line proj_path marker_begin='<!-- LOSP managed begin -->' marker_end='<!-- LOSP managed end -->'
     local begin_count=0 end_count=0 in_block=0 project_count=0 failed=0
     local path_count remainder
 
@@ -778,22 +778,22 @@ validate_losp_manifest_projects() {
             show_error "Malformed project path in LOSP managed block: ${line}"
             return 1
         fi
-        path="${line#*path=\"}"
-        path="${path%%\"*}"
-        if [[ -z "$path" ]]; then
+        proj_path="${line#*path=\"}"
+        proj_path="${proj_path%%\"*}"
+        if [[ -z "$proj_path" ]]; then
             show_error "Malformed project path in LOSP managed block: ${line}"
             return 1
         fi
-        if [[ "$path" == /* || "$path" == *//* || "$path" == . || "$path" == .. || "$path" == ../* || "$path" == */../* || "$path" == */.. ]]; then
-            show_error "Unsafe LOSP-managed project path: ${path}"
+        if [[ "$proj_path" == /* || "$proj_path" == *//* || "$proj_path" == . || "$proj_path" == .. || "$proj_path" == ../* || "$proj_path" == */../* || "$proj_path" == */.. ]]; then
+            show_error "Unsafe LOSP-managed project path: ${proj_path}"
             return 1
         fi
         ((project_count += 1))
-        if ! repo_project_known "$path"; then
-            show_error "LOSP-managed project ${path} is not present in the repo manifest"
+        if ! repo_project_known "$proj_path"; then
+            show_error "LOSP-managed project ${proj_path} is not present in the repo manifest"
             failed=1
-        elif ! repo_target_exists "$path"; then
-            show_error "LOSP-managed project ${path} has no valid checkout after sync"
+        elif ! repo_target_exists "$proj_path"; then
+            show_error "LOSP-managed project ${proj_path} has no valid checkout after sync"
             failed=1
         fi
     done < "$manifest_file"
