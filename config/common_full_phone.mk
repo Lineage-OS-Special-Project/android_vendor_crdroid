@@ -17,6 +17,7 @@ $(call inherit-product, vendor/lineage/config/telephony.mk)
 
 # Google Mobile Services
 ifeq ($(WITH_GMS),true)
+PRODUCT_PACKAGE_OVERLAYS += vendor/lineage/overlay/gms_autofill
 ifeq ($(TARGET_USES_MINI_GAPPS),true)
 ifneq (,$(wildcard vendor/gms/gms_mini.mk))
 $(call inherit-product, vendor/gms/gms_mini.mk)

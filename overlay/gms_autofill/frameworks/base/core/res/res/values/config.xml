@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Lineage OS Special Project (LOSP)
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Google Autofill (Play services) is the default autofill service on GMS builds -->
+    <string name="config_defaultAutofillService" translatable="false">com.google.android.gms/.autofill.service.AutofillService</string>
+</resources>
