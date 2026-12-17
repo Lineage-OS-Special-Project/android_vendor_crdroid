@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: Lineage OS Special Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Do not send the device name as DHCP hostname -->
+    <bool name="config_dhcp_client_hostname">false</bool>
+</resources>

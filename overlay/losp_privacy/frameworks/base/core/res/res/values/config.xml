@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: Lineage OS Special Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Cloudflare instead of Google DNS when the network gives none -->
+    <string name="config_default_dns_server" translatable="false">1.1.1.1</string>
+
+    <string-array translatable="false" name="config_ntpServers">
+        <item>ntp://pool.ntp.org</item>
+    </string-array>
+
+    <!-- Hide PIN key press animations -->
+    <bool name="config_lockPinEnhancedPrivacyDefault">true</bool>
+</resources>
