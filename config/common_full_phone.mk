@@ -39,4 +39,7 @@ endif
 else
 # Vanilla: open-source phone and SMS apps are the defaults (frameworks/base)
 PRODUCT_PACKAGES += messaging
+# App stores picked in the setup wizard (vendor/losp-apps)
+LOSP_APP_STORE ?= fdroid_aurora
+$(call inherit-product-if-exists, vendor/losp-apps/config.mk)
 endif
