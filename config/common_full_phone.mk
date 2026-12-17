@@ -20,16 +20,23 @@ ifeq ($(WITH_GMS),true)
 ifeq ($(TARGET_USES_MINI_GAPPS),true)
 ifneq (,$(wildcard vendor/gms/gms_mini.mk))
 $(call inherit-product, vendor/gms/gms_mini.mk)
+PRODUCT_PACKAGE_OVERLAYS += vendor/lineage/overlay/gms_dialer vendor/lineage/overlay/gms_messages
 else
 $(error TARGET_USES_MINI_GAPPS is true, but vendor/gms/gms_mini.mk is unavailable)
 endif
 else ifeq ($(TARGET_USES_PICO_GAPPS),true)
 ifneq (,$(wildcard vendor/gms/gms_pico.mk))
 $(call inherit-product, vendor/gms/gms_pico.mk)
+PRODUCT_PACKAGE_OVERLAYS += vendor/lineage/overlay/gms_dialer
+PRODUCT_PACKAGES += messaging
 else
 $(error TARGET_USES_PICO_GAPPS is true, but vendor/gms/gms_pico.mk is unavailable)
 endif
 else
 $(call inherit-product, vendor/lineage/config/gms_full.mk)
+PRODUCT_PACKAGE_OVERLAYS += vendor/lineage/overlay/gms_dialer vendor/lineage/overlay/gms_messages
 endif
+else
+# Vanilla: open-source phone and SMS apps are the defaults (frameworks/base)
+PRODUCT_PACKAGES += messaging
 endif
