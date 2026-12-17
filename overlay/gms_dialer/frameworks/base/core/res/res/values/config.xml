@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Lineage OS Special Project (LOSP)
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- GMS builds: Google Dialer is the default phone and call screening app. -->
+    <string name="config_defaultDialer" translatable="false">com.google.android.dialer</string>
+    <string name="config_defaultCallScreening" translatable="false">com.google.android.dialer</string>
+</resources>
