@@ -64,6 +64,12 @@
         <install-in user-type="PROFILE" />
         <do-not-install-in user-type="android.os.usertype.profile.CLONE" />
     </install-in-user-type>
+    <!-- Aurora Store -->
+    <install-in-user-type package="com.aurora.store">
+        <install-in user-type="FULL" />
+        <install-in user-type="PROFILE" />
+        <do-not-install-in user-type="android.os.usertype.profile.CLONE" />
+    </install-in-user-type>
     <!-- F-Droid -->
     <install-in-user-type package="org.fdroid.fdroid">
         <install-in user-type="FULL" />
