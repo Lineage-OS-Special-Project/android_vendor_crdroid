@@ -440,6 +440,7 @@ load_losp_build_config() {
     WITH_GMS=true
     TARGET_INCLUDE_PIXEL_LAUNCHER=false
     LOSP_APP_STORE=""
+    LOSP_BLOCK_OEM_AUTOINSTALLS=""
     LOSP_PERSISTED_CONFIG_FOUND=false
 
     if [[ -f "$config_file" ]]; then
@@ -463,6 +464,7 @@ load_losp_build_config() {
         fi
 
         LOSP_APP_STORE=$(read_losp_app_store < "$config_file")
+        LOSP_BLOCK_OEM_AUTOINSTALLS=$(read_losp_block_oem_autoinstalls < "$config_file")
     fi
 
     if [[ "$WITH_GMS" != "true" ]]; then
@@ -470,6 +472,7 @@ load_losp_build_config() {
     fi
 
     normalize_losp_app_store
+    normalize_losp_block_oem_autoinstalls
     export WITH_GMS TARGET_INCLUDE_PIXEL_LAUNCHER
 }
 
@@ -490,6 +493,23 @@ normalize_losp_app_store() {
     export LOSP_APP_STORE
 }
 
+# Prints the LOSP_BLOCK_OEM_AUTOINSTALLS value found on stdin, if it is a valid one.
+read_losp_block_oem_autoinstalls() {
+    sed -n -E \
+        "s/^[[:space:]]*LOSP_BLOCK_OEM_AUTOINSTALLS[[:space:]]*:?=[[:space:]]*(true|false)[[:space:]]*$/\1/p" |
+        tail -n 1
+}
+
+# Manufacturer auto-installs come through Google Play, so the choice only exists on GMS builds (default: block).
+normalize_losp_block_oem_autoinstalls() {
+    if [[ "$WITH_GMS" != "true" ]]; then
+        LOSP_BLOCK_OEM_AUTOINSTALLS=false
+    elif [[ -z "$LOSP_BLOCK_OEM_AUTOINSTALLS" ]]; then
+        LOSP_BLOCK_OEM_AUTOINSTALLS=true
+    fi
+    export LOSP_BLOCK_OEM_AUTOINSTALLS
+}
+
 persist_losp_build_config() {
     local config_file="${1:-$LOSP_GENERATED_CONFIG}"
     local tmp_file="${config_file}.tmp"
@@ -499,6 +519,7 @@ persist_losp_build_config() {
         echo "WITH_GMS := ${WITH_GMS:-true}"
         echo "TARGET_INCLUDE_PIXEL_LAUNCHER := ${TARGET_INCLUDE_PIXEL_LAUNCHER:-false}"
         echo "LOSP_APP_STORE := ${LOSP_APP_STORE:-none}"
+        echo "LOSP_BLOCK_OEM_AUTOINSTALLS := ${LOSP_BLOCK_OEM_AUTOINSTALLS:-false}"
     } > "$tmp_file" || return 1
 
     mv "$tmp_file" "$config_file" || return 1
@@ -513,6 +534,7 @@ load_boardconfig_variant() {
     WITH_GMS=true
     TARGET_INCLUDE_PIXEL_LAUNCHER=false
     LOSP_APP_STORE=""
+    LOSP_BLOCK_OEM_AUTOINSTALLS=""
 
     config_block=$(
         sed -n \
@@ -540,7 +562,9 @@ load_boardconfig_variant() {
     fi
 
     LOSP_APP_STORE=$(printf '%s\n' "$config_block" | read_losp_app_store)
+    LOSP_BLOCK_OEM_AUTOINSTALLS=$(printf '%s\n' "$config_block" | read_losp_block_oem_autoinstalls)
     normalize_losp_app_store
+    normalize_losp_block_oem_autoinstalls
     export WITH_GMS TARGET_INCLUDE_PIXEL_LAUNCHER
 }
 
@@ -1815,6 +1839,37 @@ if [[ "$SKIP_QUESTIONS" == false ]]; then
     add_separator
     [[ "$DEBUG" -eq 0 ]] && clear
 
+    if [[ "${WITH_GMS:-false}" == "true" ]]; then
+        section_header "Manufacturer Auto-Installs"
+        echo -e "\n${BLUE}Phone makers can push their own app list through Google Play during setup${RESET}"
+        echo -e "${BLUE}(for example Temu, Candy Crush, Facebook). Google apps and updates are not affected.${RESET}"
+        while true; do
+            prompt_user "Block manufacturer auto-installs? (Y/N) [Default: Y]"
+            read_user_input response || return 1
+            response="${response:-Y}"
+            if validate_yn "$response"; then
+                if [[ "$(echo "$response" | tr '[:upper:]' '[:lower:]')" == "y" ]]; then
+                    export LOSP_BLOCK_OEM_AUTOINSTALLS=true
+                    echo
+                    show_success "Manufacturer auto-installs will be blocked"
+                else
+                    export LOSP_BLOCK_OEM_AUTOINSTALLS=false
+                    echo
+                    show_success "Manufacturer auto-installs will be allowed"
+                fi
+                break
+            else
+                echo
+                show_error "Invalid input. Please enter 'Y' or 'N'"
+            fi
+        done
+        add_separator
+        [[ "$DEBUG" -eq 0 ]] && clear
+    else
+        export LOSP_BLOCK_OEM_AUTOINSTALLS=false
+    fi
+    OEM_AUTOINSTALL_CONFIG=("LOSP_BLOCK_OEM_AUTOINSTALLS := $LOSP_BLOCK_OEM_AUTOINSTALLS")
+
     section_header "App Store Configuration"
     if [[ "${WITH_GMS:-false}" == "true" ]]; then
         APP_STORE_CONFIG=("LOSP_APP_STORE := none")
@@ -1945,6 +2000,7 @@ if [[ "$SKIP_QUESTIONS" == false ]]; then
     FINAL_CONFIG_LINES+=( "${EPPE_CONFIG[@]}" )
     FINAL_CONFIG_LINES+=( "${LIBRARY_CHECK_CONFIG[@]}" )
     FINAL_CONFIG_LINES+=( "${GMS_CONFIG[@]}" )
+    FINAL_CONFIG_LINES+=( "${OEM_AUTOINSTALL_CONFIG[@]}" )
     FINAL_CONFIG_LINES+=( "${APP_STORE_CONFIG[@]}" )
     FINAL_CONFIG_LINES+=( "${LAUNCHER_CONFIG[@]}" )
     FINAL_CONFIG_LINES+=( "${DEX2OAT_CONFIG[@]}" )
