@@ -15,14 +15,12 @@ PRODUCT_PRODUCT_PROPERTIES += \
 
 $(call inherit-product, vendor/lineage/config/telephony.mk)
 
+# Refuse the phone maker's Play auto-install list (frameworks/base InstallPackageHelper)
+PRODUCT_PRODUCT_PROPERTIES += ro.losp.block_oem_autoinstalls=true
+
 # Google Mobile Services
 ifeq ($(WITH_GMS),true)
 PRODUCT_PACKAGE_OVERLAYS += vendor/lineage/overlay/gms_autofill
-# Manufacturer Play auto-install lists, picked in the setup wizard (frameworks/base InstallPackageHelper)
-LOSP_BLOCK_OEM_AUTOINSTALLS ?= true
-ifeq ($(LOSP_BLOCK_OEM_AUTOINSTALLS),true)
-PRODUCT_PRODUCT_PROPERTIES += ro.losp.block_oem_autoinstalls=true
-endif
 ifeq ($(TARGET_USES_MINI_GAPPS),true)
 ifneq (,$(wildcard vendor/gms/gms_mini.mk))
 $(call inherit-product, vendor/gms/gms_mini.mk)
