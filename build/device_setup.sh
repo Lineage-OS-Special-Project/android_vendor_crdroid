@@ -440,6 +440,7 @@ load_losp_build_config() {
     WITH_GMS=true
     TARGET_INCLUDE_PIXEL_LAUNCHER=false
     LOSP_APP_STORE=""
+    LOSP_SANDBOXED_PLAY=""
     LOSP_PERSISTED_CONFIG_FOUND=false
 
     if [[ -f "$config_file" ]]; then
@@ -463,6 +464,7 @@ load_losp_build_config() {
         fi
 
         LOSP_APP_STORE=$(read_losp_app_store < "$config_file")
+        LOSP_SANDBOXED_PLAY=$(read_losp_sandboxed_play < "$config_file")
     fi
 
     if [[ "$WITH_GMS" != "true" ]]; then
@@ -470,6 +472,7 @@ load_losp_build_config() {
     fi
 
     normalize_losp_app_store
+    normalize_losp_sandboxed_play
     export WITH_GMS TARGET_INCLUDE_PIXEL_LAUNCHER
 }
 
@@ -490,6 +493,23 @@ normalize_losp_app_store() {
     export LOSP_APP_STORE
 }
 
+# Prints the LOSP_SANDBOXED_PLAY value found on stdin, if it is a valid one.
+read_losp_sandboxed_play() {
+    sed -n -E \
+        "s/^[[:space:]]*LOSP_SANDBOXED_PLAY[[:space:]]*:?=[[:space:]]*(true|false)[[:space:]]*$/\1/p" |
+        tail -n 1
+}
+
+# Sandboxed Google Play is for Vanilla builds only (default: included).
+normalize_losp_sandboxed_play() {
+    if [[ "$WITH_GMS" == "true" ]]; then
+        LOSP_SANDBOXED_PLAY=false
+    elif [[ -z "$LOSP_SANDBOXED_PLAY" ]]; then
+        LOSP_SANDBOXED_PLAY=true
+    fi
+    export LOSP_SANDBOXED_PLAY
+}
+
 persist_losp_build_config() {
     local config_file="${1:-$LOSP_GENERATED_CONFIG}"
     local tmp_file="${config_file}.tmp"
@@ -499,6 +519,7 @@ persist_losp_build_config() {
         echo "WITH_GMS := ${WITH_GMS:-true}"
         echo "TARGET_INCLUDE_PIXEL_LAUNCHER := ${TARGET_INCLUDE_PIXEL_LAUNCHER:-false}"
         echo "LOSP_APP_STORE := ${LOSP_APP_STORE:-none}"
+        echo "LOSP_SANDBOXED_PLAY := ${LOSP_SANDBOXED_PLAY:-false}"
     } > "$tmp_file" || return 1
 
     mv "$tmp_file" "$config_file" || return 1
@@ -513,6 +534,7 @@ load_boardconfig_variant() {
     WITH_GMS=true
     TARGET_INCLUDE_PIXEL_LAUNCHER=false
     LOSP_APP_STORE=""
+    LOSP_SANDBOXED_PLAY=""
 
     config_block=$(
         sed -n \
@@ -540,7 +562,9 @@ load_boardconfig_variant() {
     fi
 
     LOSP_APP_STORE=$(printf '%s\n' "$config_block" | read_losp_app_store)
+    LOSP_SANDBOXED_PLAY=$(printf '%s\n' "$config_block" | read_losp_sandboxed_play)
     normalize_losp_app_store
+    normalize_losp_sandboxed_play
     export WITH_GMS TARGET_INCLUDE_PIXEL_LAUNCHER
 }
 
@@ -1851,6 +1875,40 @@ if [[ "$SKIP_QUESTIONS" == false ]]; then
     add_separator
     [[ "$DEBUG" -eq 0 ]] && clear
 
+    section_header "Sandboxed Google Play"
+    if [[ "${WITH_GMS:-false}" == "true" ]]; then
+        export LOSP_SANDBOXED_PLAY=false
+        echo
+        show_success "GMS enabled; Google Play is part of the system"
+    else
+        echo -e "\n${BLUE}Adds the GrapheneOS Apps store. From it, users can install Google Play services${RESET}"
+        echo -e "${BLUE}and the Play Store as normal apps, sandboxed like on GrapheneOS (most bank apps need them).${RESET}"
+        echo -e "${BLUE}Nothing from Google is installed unless the user installs it.${RESET}"
+        while true; do
+            prompt_user "Include sandboxed Google Play support? (Y/N) [Default: Y]"
+            read_user_input response || return 1
+            response="${response:-Y}"
+            if validate_yn "$response"; then
+                if [[ "$(echo "$response" | tr '[:upper:]' '[:lower:]')" == "y" ]]; then
+                    export LOSP_SANDBOXED_PLAY=true
+                    echo
+                    show_success "Sandboxed Google Play support will be included"
+                else
+                    export LOSP_SANDBOXED_PLAY=false
+                    echo
+                    show_success "Sandboxed Google Play support will not be included"
+                fi
+                break
+            else
+                echo
+                show_error "Invalid input. Please enter 'Y' or 'N'"
+            fi
+        done
+    fi
+    SANDBOXED_PLAY_CONFIG=("LOSP_SANDBOXED_PLAY := $LOSP_SANDBOXED_PLAY")
+    add_separator
+    [[ "$DEBUG" -eq 0 ]] && clear
+
     section_header "Launcher Configuration"
     if [[ "${WITH_GMS:-false}" != "true" ]]; then
         LAUNCHER_CONFIG=("TARGET_INCLUDE_PIXEL_LAUNCHER := false")
@@ -1946,6 +2004,7 @@ if [[ "$SKIP_QUESTIONS" == false ]]; then
     FINAL_CONFIG_LINES+=( "${LIBRARY_CHECK_CONFIG[@]}" )
     FINAL_CONFIG_LINES+=( "${GMS_CONFIG[@]}" )
     FINAL_CONFIG_LINES+=( "${APP_STORE_CONFIG[@]}" )
+    FINAL_CONFIG_LINES+=( "${SANDBOXED_PLAY_CONFIG[@]}" )
     FINAL_CONFIG_LINES+=( "${LAUNCHER_CONFIG[@]}" )
     FINAL_CONFIG_LINES+=( "${DEX2OAT_CONFIG[@]}" )
 

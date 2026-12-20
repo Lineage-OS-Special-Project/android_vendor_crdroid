@@ -45,6 +45,7 @@ else
 PRODUCT_PACKAGES += messaging
 # App stores picked in the setup wizard (vendor/losp-apps)
 LOSP_APP_STORE ?= fdroid_aurora
+LOSP_SANDBOXED_PLAY ?= true
 $(call inherit-product-if-exists, vendor/losp-apps/config.mk)
 ifneq ($(filter fdroid fdroid_aurora,$(LOSP_APP_STORE)),)
 $(call inherit-product, vendor/lineage/config/losp_privacy.mk)
