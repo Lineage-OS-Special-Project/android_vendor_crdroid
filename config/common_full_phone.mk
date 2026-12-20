@@ -21,6 +21,8 @@ PRODUCT_PRODUCT_PROPERTIES += ro.losp.block_oem_autoinstalls=true
 # Google Mobile Services
 ifeq ($(WITH_GMS),true)
 PRODUCT_PACKAGE_OVERLAYS += vendor/lineage/overlay/gms_autofill
+# GMS is privileged here: keep GmsCompat (sandboxed Google Play) off
+PRODUCT_PRODUCT_PROPERTIES += ro.losp.gmscompat=false
 ifeq ($(TARGET_USES_MINI_GAPPS),true)
 ifneq (,$(wildcard vendor/gms/gms_mini.mk))
 $(call inherit-product, vendor/gms/gms_mini.mk)
