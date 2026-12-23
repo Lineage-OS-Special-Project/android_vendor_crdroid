@@ -31,8 +31,8 @@ PRODUCT_SYSTEM_EXT_PROPERTIES += \
 # LOSP extras
 $(call inherit-product, vendor/extras/losp.mk)
 
-# LOSP Lens camera, when vendor/losp-lens is synced
-$(call inherit-product-if-exists, vendor/losp-lens/losp/config.mk)
+# LOSP Lens camera: off for now
+#$(call inherit-product-if-exists, vendor/losp-lens/losp/config.mk)
 
 # Extra packages
 PRODUCT_PACKAGES += \
